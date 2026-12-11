@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>World History — 127 Flashcards</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#151d33;--panel2:#1d2945;--text:#f4f6ff;--muted:#aab5d0;--accent:#8ea7ff;--line:#34415f}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#1b2a4b 0,#0b1020 58%);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh}
+main{max-width:900px;margin:auto;padding:32px 18px 48px}.top{text-align:center;margin-bottom:26px}
+h1{font-size:clamp(1.8rem,5vw,2.7rem);margin:0 0 8px;letter-spacing:-.04em}.sub{color:var(--muted);margin:0}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:22px 0}
+select,button{font:inherit;border:1px solid var(--line);border-radius:12px;padding:11px 15px;background:var(--panel);color:var(--text)}
+button{cursor:pointer;transition:.15s}button:hover{border-color:var(--accent);transform:translateY(-1px)}button.primary{background:#526bd0;border-color:#7188ee}
+.stats{display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:.92rem;margin:0 2px 10px}
+.track{height:7px;background:#27324c;border-radius:99px;overflow:hidden;margin-bottom:20px}.fill{height:100%;width:0;background:var(--accent);transition:width .2s}
+.card-wrap{perspective:1200px;min-height:310px}
+.card{position:relative;width:100%;min-height:310px;transform-style:preserve-3d;transition:transform .48s;cursor:pointer}
+.card.flipped{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;border:1px solid var(--line);border-radius:24px;background:linear-gradient(145deg,var(--panel2),var(--panel));display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:34px;box-shadow:0 18px 55px #0005}
+.back{transform:rotateY(180deg);background:linear-gradient(145deg,#23365b,#151d33)}
+.kicker{font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:700;margin-bottom:18px}
+.content{font-size:clamp(1.25rem,3vw,1.8rem);line-height:1.4;max-width:700px}
+.hint{color:var(--muted);font-size:.9rem;margin-top:24px}
+.controls{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin-top:22px}
+.controls button{min-width:105px}.known{margin-top:12px;text-align:center}
+.known button{font-size:.9rem;background:transparent;color:var(--muted)}
+.bottom{margin-top:26px;text-align:center;color:var(--muted);font-size:.85rem}
+#quizPanel{display:none;border:1px solid var(--line);border-radius:24px;background:linear-gradient(145deg,var(--panel2),var(--panel));padding:26px;box-shadow:0 18px 55px #0005}
+.quiz-options{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:22px}
+.quiz-option{text-align:left;min-height:58px;white-space:normal}
+.quiz-option:disabled{cursor:default;opacity:1}
+.quiz-option.correct{border-color:#52c78a;background:#174b3b}
+.quiz-option.wrong{border-color:#e07b7b;background:#512b36}
+#quizFeedback{min-height:28px;margin-top:18px;color:var(--muted);line-height:1.5}
+.quiz-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:18px}
+@media(max-width:520px){.quiz-options{grid-template-columns:1fr}#quizPanel{padding:20px}}
+@media(max-width:520px){main{padding:24px 13px}.face{padding:24px}.card-wrap,.card{min-height:350px}.controls button{min-width:88px;padding:10px}}
+</style>
+</head>
+<body><main>
+<header class="top"><h1>World History Flashcards</h1><p class="sub">127 cards · Revolutions in World History</p></header>
+<div class="toolbar">
+<select id="section" aria-label="Choose section"><option value="all">All sections · 127 cards</option></select>
+<button id="shuffle">Shuffle</button><button id="restart">Restart section</button><button id="quizMode" class="primary">Start quiz</button>
+</div>
+<div class="stats"><span id="counter">Card 1 of 127</span><span id="progressText">0 mastered</span></div>
+<div class="track"><div class="fill" id="fill"></div></div>
+<div id="flashcardView"><div class="card-wrap"><div class="card" id="card" role="button" tabindex="0" aria-label="Flashcard. Click to flip.">
+<div class="face front"><div class="kicker" id="frontSection"></div><div class="content" id="question"></div><div class="hint">Click or press Enter to reveal the answer</div></div>
+<div class="face back"><div class="kicker">Answer</div><div class="content" id="answer"></div><div class="hint">Click to see the question again</div></div>
+</div></div>
+<div class="controls"><button id="prev">← Previous</button><button class="primary" id="flip">Flip card</button><button id="next">Next →</button></div>
+<div class="known"><button id="mastered">✓ Mark as mastered</button></div>
+<div class="controls"><button id="unmastered">Show unmastered only</button><button id="allCards">Show all cards</button></div>
+</div>
+<section id="quizPanel">
+  <div class="stats"><span id="quizCounter">Question 1 of 127</span><span id="quizScore">Score: 0</span></div>
+  <div class="kicker" id="quizSection"></div>
+  <div class="content" id="quizQuestion" style="font-size:clamp(1.2rem,3vw,1.65rem);text-align:center;margin:18px auto"></div>
+  <div class="quiz-options" id="quizOptions"></div>
+  <div id="quizFeedback" aria-live="polite"></div>
+  <div class="quiz-actions"><button id="quizNext" class="primary" disabled>Next question →</button><button id="quitQuiz">Exit quiz</button></div>
+  <div id="quizResults" style="display:none;text-align:center;margin-top:20px">
+    <h2>Quiz complete!</h2><div class="content" id="quizFinalScore"></div>
+    <p class="hint">You can try again to practice the full deck.</p>
+    <button id="retryQuiz" class="primary">Retake quiz</button>
+  </div>
+</section>
+<p class="bottom">Your progress is saved in this browser on this device.</p>
+</main>
+<script>
+const cards = [["Scientific Revolution", "What was the Scientific Revolution?", "A major shift toward reason, observation, and experimentation instead of relying only on tradition."], ["Scientific Revolution", "When did the Scientific Revolution take place?", "Mainly during the 1500s and 1600s."], ["Scientific Revolution", "What is the scientific method?", "A step-by-step process of asking questions, forming hypotheses, testing them, and using evidence."], ["Scientific Revolution", "What is a hypothesis?", "A testable explanation or prediction."], ["Scientific Revolution", "Why was observation important to the Scientific Revolution?", "It allowed people to gather evidence from the natural world."], ["Scientific Revolution", "Why was experimentation important?", "Experiments tested ideas and helped determine whether explanations were supported by evidence."], ["Scientific Revolution", "What is the geocentric theory?", "The belief that Earth is at the center of the universe."], ["Scientific Revolution", "What is the heliocentric theory?", "The theory that Earth and the other planets orbit the Sun."], ["Scientific Revolution", "Who supported the geocentric model?", "The model was supported by many ancient scholars and was accepted by many European authorities, including the Catholic Church."], ["Scientific Revolution", "Who proposed the heliocentric model of the solar system?", "Nicolaus Copernicus."], ["Scientific Revolution", "What did Copernicus argue?", "He argued that Earth and the other planets orbit the Sun."], ["Scientific Revolution", "Who used a telescope to make important astronomical observations?", "Galileo Galilei."], ["Scientific Revolution", "What did Galileo's observations support?", "They supported the idea that Earth is not the center of the universe."], ["Scientific Revolution", "Why did the Catholic Church challenge some new scientific ideas?", "Some ideas conflicted with traditional teachings and accepted beliefs."], ["Scientific Revolution", "Who developed the laws of planetary motion?", "Johannes Kepler."], ["Scientific Revolution", "What did Kepler discover about planetary orbits?", "Planets travel in elliptical, or oval-shaped, orbits."], ["Scientific Revolution", "Who explained gravity and the laws of motion?", "Isaac Newton."], ["Scientific Revolution", "What is gravity?", "A force of attraction between objects with mass."], ["Scientific Revolution", "What did Newton's work help explain?", "The motion of objects on Earth and the movement of planets."], ["Scientific Revolution", "Who is associated with the development of the scientific method through inductive reasoning?", "Francis Bacon."], ["Scientific Revolution", "What is inductive reasoning?", "Using observations and evidence to develop a general conclusion."], ["Scientific Revolution", "Who emphasized deductive reasoning and logical thought?", "René Descartes."], ["Scientific Revolution", "What is deductive reasoning?", "Using general principles or logical steps to reach a specific conclusion."], ["Scientific Revolution", "Why was the Scientific Revolution important?", "It changed how people studied nature and helped lay the foundation for modern science."], ["American Revolution", "What was the American Revolution?", "The movement in which the thirteen colonies won independence from Great Britain."], ["American Revolution", "What was one major cause of the American Revolution?", "Colonists objected to British taxes and laws imposed without their representation in Parliament."], ["American Revolution", "What does 'no taxation without representation' mean?", "Colonists believed they should not be taxed by a government in which they had no elected representatives."], ["American Revolution", "What was the French and Indian War?", "A war between Britain and France in North America, with Native American groups involved on both sides."], ["American Revolution", "How did the French and Indian War contribute to the American Revolution?", "Britain's war debt led it to tax the colonies and tighten control over them."], ["American Revolution", "What was the Stamp Act?", "A British tax requiring paid stamps on many printed materials in the colonies."], ["American Revolution", "Why did colonists oppose the Stamp Act?", "They viewed it as taxation without representation."], ["American Revolution", "What was the Boston Massacre?", "A 1770 clash in which British soldiers fired on colonists, killing five people."], ["American Revolution", "Why was the Boston Massacre important?", "Patriot leaders used it to build opposition to British rule."], ["American Revolution", "What was the Boston Tea Party?", "A 1773 protest in which colonists dumped British tea into Boston Harbor."], ["American Revolution", "What did the Boston Tea Party protest?", "The Tea Act and Britain's taxation policies."], ["American Revolution", "How did Britain respond to the Boston Tea Party?", "It passed the Coercive Acts, called the Intolerable Acts by colonists, to punish Massachusetts and tighten control."], ["American Revolution", "What were the First Continental Congress and its purpose?", "A 1774 meeting of colonial delegates to coordinate a response to British policies."], ["American Revolution", "What started the fighting of the American Revolution?", "The battles of Lexington and Concord in 1775."], ["American Revolution", "Who was the main commander of the Continental Army?", "George Washington."], ["American Revolution", "What was the Declaration of Independence?", "The 1776 document announcing that the colonies were independent from Britain."], ["American Revolution", "Who was the principal author of the Declaration of Independence?", "Thomas Jefferson."], ["American Revolution", "What Enlightenment ideas influenced the Declaration of Independence?", "Natural rights, equality, and the idea that government gets its power from the people."], ["American Revolution", "What was the importance of the Battle of Saratoga?", "The American victory encouraged France to become an ally of the Americans."], ["American Revolution", "What happened at the Battle of Yorktown?", "American and French forces surrounded and defeated a major British army in 1781."], ["American Revolution", "What was the result of the American Revolution?", "The United States gained independence, recognized by Britain in the 1783 Treaty of Paris."], ["French Revolution", "What was the French Revolution?", "A period of major political and social change in France beginning in 1789."], ["French Revolution", "What were the three estates in France?", "The First Estate was the clergy, the Second Estate was the nobility, and the Third Estate was everyone else."], ["French Revolution", "Who belonged to the First Estate?", "The clergy, or members of the Catholic Church."], ["French Revolution", "Who belonged to the Second Estate?", "The nobility."], ["French Revolution", "Who belonged to the Third Estate?", "Commoners, including peasants, workers, and the middle class."], ["French Revolution", "Which estate paid most of France's taxes?", "The Third Estate."], ["French Revolution", "What was one economic cause of the French Revolution?", "Government debt, unfair taxes, and rising food prices created hardship."], ["French Revolution", "How did food shortages contribute to the revolution?", "High bread prices and hunger increased anger toward the monarchy."], ["French Revolution", "What was the Estates-General?", "An assembly representing the three estates, called by King Louis XVI in 1789."], ["French Revolution", "What was the National Assembly?", "A body formed by representatives of the Third Estate who claimed to represent the French people."], ["French Revolution", "What was the Tennis Court Oath?", "A promise by members of the National Assembly to keep meeting until France had a constitution."], ["French Revolution", "What was the Bastille?", "A fortress and prison in Paris that symbolized royal authority."], ["French Revolution", "Why was the storming of the Bastille important?", "It became a symbol of the people's revolt against royal power."], ["French Revolution", "When was the Bastille stormed?", "July 14, 1789."], ["French Revolution", "What was the Great Fear?", "A wave of panic and rural uprisings among peasants in the summer of 1789."], ["French Revolution", "What did the Declaration of the Rights of Man and of the Citizen proclaim?", "That men had rights such as liberty and equality before the law."], ["French Revolution", "What Enlightenment ideas influenced the French Revolution?", "Popular sovereignty, natural rights, equality, and limits on absolute power."], ["French Revolution", "What is an absolute monarchy?", "A system in which a monarch holds almost all political power."], ["French Revolution", "Who was King of France at the start of the revolution?", "Louis XVI."], ["French Revolution", "Why was Louis XVI executed?", "He was convicted of treason after the monarchy was overthrown and France became a republic."], ["French Revolution", "What happened to the French monarchy in 1792?", "It was abolished, and France became a republic."], ["French Revolution", "What was the Reign of Terror?", "A period when the revolutionary government used executions and harsh measures against people considered enemies of the revolution."], ["French Revolution", "Who was a leading figure during the Reign of Terror?", "Maximilien Robespierre."], ["French Revolution", "Why was Robespierre executed?", "He was overthrown by other revolutionaries who feared his power and the violence of the Terror."], ["French Revolution", "Why was Marie Antoinette executed?", "She was convicted of treason by the revolutionary government and was seen as a symbol of the monarchy."], ["French Revolution", "What was one major result of the French Revolution?", "It ended the old absolute monarchy and spread ideas about citizenship, equality, and popular rule."], ["Haitian Revolution & Latin America", "What was the Haitian Revolution?", "A successful uprising in the French colony of Saint-Domingue that ended slavery there and created independent Haiti."], ["Haitian Revolution & Latin America", "When did the Haitian Revolution begin?", "1791."], ["Haitian Revolution & Latin America", "What was Saint-Domingue?", "France's wealthy Caribbean colony that later became Haiti."], ["Haitian Revolution & Latin America", "Who made up much of the enslaved population in Saint-Domingue?", "Africans and their descendants who were forced to work on plantations."], ["Haitian Revolution & Latin America", "What was a major cause of the Haitian Revolution?", "Enslaved people fought for freedom and equality against a brutal system of slavery."], ["Haitian Revolution & Latin America", "Who was Toussaint Louverture?", "A major leader of the Haitian Revolution who helped organize the fight against slavery and foreign forces."], ["Haitian Revolution & Latin America", "What did Toussaint Louverture help achieve?", "He helped defeat opposing forces and brought much of the colony under his leadership."], ["Haitian Revolution & Latin America", "Who declared Haiti independent?", "Jean-Jacques Dessalines declared independence in 1804."], ["Haitian Revolution & Latin America", "When did Haiti become independent?", "1804."], ["Haitian Revolution & Latin America", "Why was Haitian independence historically important?", "Haiti became the first independent Black-led republic and the first nation founded by a successful revolt of enslaved people."], ["Haitian Revolution & Latin America", "What was one effect of the Haitian Revolution?", "Slavery was abolished in Haiti, and the revolution inspired people challenging slavery and colonial rule elsewhere."], ["Haitian Revolution & Latin America", "What were the Latin American revolutions?", "Movements in the 1800s in which colonies in Central and South America fought for independence from European powers."], ["Haitian Revolution & Latin America", "What was one cause of Latin American independence movements?", "Creoles and other groups resented Spanish and Portuguese control and unequal treatment."], ["Haitian Revolution & Latin America", "Who were peninsulares?", "People born in Spain or Portugal who lived in the colonies and often held the highest government positions."], ["Haitian Revolution & Latin America", "Who were Creoles?", "People of European ancestry born in the Americas."], ["Haitian Revolution & Latin America", "Who were mestizos?", "People of mixed Indigenous and European ancestry."], ["Haitian Revolution & Latin America", "What was a viceroy?", "A royal official who governed a colony on behalf of a monarch."], ["Haitian Revolution & Latin America", "Who was Simón Bolívar?", "A leader who helped win independence for several South American territories from Spain."], ["Haitian Revolution & Latin America", "Who was José de San Martín?", "A leader who helped liberate Argentina, Chile, and Peru from Spanish rule."], ["Haitian Revolution & Latin America", "What was the Grito de Dolores?", "Miguel Hidalgo's 1810 call for rebellion that helped begin Mexico's independence struggle."], ["Haitian Revolution & Latin America", "What was the Monroe Doctrine?", "An 1823 U.S. policy warning European powers against further colonization or interference in the Americas."], ["Haitian Revolution & Latin America", "What was a major result of the Latin American revolutions?", "Many colonies became independent nations, although social and economic inequalities often continued."], ["Industrial Revolution", "What was the Industrial Revolution?", "A major change from hand production and farming toward machine production and factory work."], ["Industrial Revolution", "Where did the Industrial Revolution begin?", "Great Britain."], ["Industrial Revolution", "When did the Industrial Revolution begin?", "In the late 1700s."], ["Industrial Revolution", "What was one reason the Industrial Revolution began in Britain?", "Britain had coal, iron, investment money, workers, and access to markets."], ["Industrial Revolution", "Why was coal important to industrialization?", "Coal provided energy to power steam engines and factories."], ["Industrial Revolution", "Why was iron important to industrialization?", "Iron was used to build machines, tools, railways, and buildings."], ["Industrial Revolution", "What is industrialization?", "The process of developing machine-based manufacturing and industry."], ["Industrial Revolution", "What is a factory?", "A workplace where goods are made, often using machines and many workers."], ["Industrial Revolution", "What was the putting-out system?", "A system in which merchants supplied materials to workers who made goods at home."], ["Industrial Revolution", "What was the factory system?", "A system in which workers and machines were brought together in one workplace."], ["Industrial Revolution", "What did the steam engine do?", "It used steam power to operate machinery and help move trains and ships."], ["Industrial Revolution", "Who improved the steam engine, helping industrialization?", "James Watt."], ["Industrial Revolution", "What was the spinning jenny?", "A machine that allowed one worker to spin several threads at once."], ["Industrial Revolution", "Who invented the spinning jenny?", "James Hargreaves."], ["Industrial Revolution", "What was the water frame?", "A water-powered spinning machine used in textile production."], ["Industrial Revolution", "Who developed the water frame?", "Richard Arkwright."], ["Industrial Revolution", "What was the power loom?", "A machine that used power to weave cloth more quickly."], ["Industrial Revolution", "What was the cotton gin?", "A machine that quickly separated cotton fibers from seeds."], ["Industrial Revolution", "Who invented the cotton gin?", "Eli Whitney."], ["Industrial Revolution", "How did railroads change transportation?", "They moved people and goods faster and more cheaply over land."], ["Industrial Revolution", "How did steamships change transportation?", "They made water travel more reliable and less dependent on wind."], ["Industrial Revolution", "What was urbanization?", "The growth of cities as people moved from rural areas to towns and cities."], ["Industrial Revolution", "Why did people move to cities during the Industrial Revolution?", "Many moved to find jobs in factories and other industries."], ["Industrial Revolution", "What were working conditions like in many early factories?", "They were often dangerous, crowded, unhealthy, and involved long hours."], ["Industrial Revolution", "Why did factories employ children?", "Children were paid less and were often assigned work that employers considered suitable for them."], ["Industrial Revolution", "What were some dangers faced by factory workers?", "They faced dangerous machines, poor ventilation, injuries, and unsafe buildings."], ["Industrial Revolution", "What were labor unions?", "Organizations formed by workers to improve wages, hours, and working conditions."], ["Industrial Revolution", "What was a strike?", "A group action in which workers stop working to demand changes."], ["Industrial Revolution", "What were reform movements trying to change during industrialization?", "They pushed for safer workplaces, shorter hours, education, and limits on child labor."], ["Industrial Revolution", "What was capitalism?", "An economic system in which individuals and businesses privately own property and operate for profit."], ["Industrial Revolution", "What was one major effect of the Industrial Revolution?", "It increased production and transformed transportation, cities, work, and the global economy."], ["Big Ideas", "How did Enlightenment ideas influence revolutions?", "They encouraged people to support natural rights, equality, and governments based on the consent of the governed."], ["Big Ideas", "What did many revolutions have in common?", "People challenged unequal systems and demanded greater rights, freedom, or political representation."], ["Big Ideas", "What was the main idea of the Industrial Revolution?", "Industrialization transformed economies, labor, and technology worldwide."]];
+const sections = [...new Set(cards.map(c=>c[0]))];
+const sectionSelect=document.getElementById('section');
+sections.forEach(s=>{const o=document.createElement('option');o.value=s;o.textContent=s+' · '+cards.filter(c=>c[0]===s).length+' cards';sectionSelect.appendChild(o)});
+let deck=cards.map((_,i)=>i), pos=0, mastered=new Set(), onlyUnmastered=false;
+const cardEl=document.getElementById('card');
+function current(){return deck[pos]}
+function render(){
+ if(!deck.length){document.getElementById('question').textContent='You have mastered every card in this section!';document.getElementById('answer').textContent='';return}
+ const c=cards[current()];cardEl.classList.remove('flipped');
+ document.getElementById('frontSection').textContent=c[0];
+ document.getElementById('question').textContent=c[1];
+ document.getElementById('answer').textContent=c[2];
+ document.getElementById('counter').textContent=`Card ${pos+1} of ${deck.length}`;
+ document.getElementById('progressText').textContent=`${mastered.size} mastered · ${cards.length-mastered.size} remaining`;
+ document.getElementById('fill').style.width=(mastered.size/cards.length*100)+'%';
+ document.getElementById('mastered').textContent=mastered.has(current())?'✓ Mastered — click to undo':'✓ Mark as mastered';
+}
+function flip(){cardEl.classList.toggle('flipped')}
+function move(n){if(!deck.length)return;pos=(pos+n+deck.length)%deck.length;render()}
+cardEl.addEventListener('click',flip);cardEl.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();flip()}});
+document.getElementById('flip').onclick=flip;
+document.getElementById('prev').onclick=()=>move(-1);
+document.getElementById('next').onclick=()=>move(1);
+document.getElementById('mastered').onclick=()=>{const i=current();if(mastered.has(i))mastered.delete(i);else mastered.add(i);render()};
+function rebuild(){const s=sectionSelect.value;let list=cards.map((c,i)=>i).filter(i=>s==='all'||cards[i][0]===s);if(onlyUnmastered)list=list.filter(i=>!mastered.has(i));deck=list;pos=0;render()}
+sectionSelect.onchange=()=>{onlyUnmastered=false;rebuild()};
+document.getElementById('shuffle').onclick=()=>{for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}pos=0;render()};
+document.getElementById('restart').onclick=()=>{onlyUnmastered=false;rebuild()};
+document.getElementById('unmastered').onclick=()=>{onlyUnmastered=true;rebuild()};
+document.getElementById('allCards').onclick=()=>{onlyUnmastered=false;rebuild()};
+
+let quizDeck=[], quizPos=0, quizPoints=0, quizAnswered=false, quizMode=false;
+function startQuiz(){
+  quizMode=true;
+  const s=sectionSelect.value;
+  quizDeck=cards.map((c,i)=>i).filter(i=>s==='all'||cards[i][0]===s);
+  for(let i=quizDeck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[quizDeck[i],quizDeck[j]]=[quizDeck[j],quizDeck[i]]}
+  quizPos=0;quizPoints=0;
+  document.getElementById('flashcardView').style.display='none';
+  document.querySelectorAll('body main > .controls, body main > .stats, body main > .track').forEach(el=>el.style.display='none');
+  document.getElementById('quizPanel').style.display='block';
+  document.getElementById('quizMode').textContent='Flashcard mode';
+  document.getElementById('quizResults').style.display='none';
+  renderQuiz();
+}
+function renderQuiz(){
+  if(quizPos>=quizDeck.length){
+    document.getElementById('quizCounter').textContent='Finished';
+    document.getElementById('quizQuestion').textContent='You completed the quiz!';
+    document.getElementById('quizOptions').innerHTML='';
+    document.getElementById('quizFeedback').textContent='';
+    document.getElementById('quizNext').style.display='none';
+    document.getElementById('quizResults').style.display='block';
+    document.getElementById('quizFinalScore').textContent=`${quizPoints} out of ${quizDeck.length} correct (${Math.round(quizPoints/quizDeck.length*100)}%)`;
+    return;
+  }
+  quizAnswered=false;
+  const idx=quizDeck[quizPos], c=cards[idx];
+  document.getElementById('quizCounter').textContent=`Question ${quizPos+1} of ${quizDeck.length}`;
+  document.getElementById('quizScore').textContent=`Score: ${quizPoints}`;
+  document.getElementById('quizSection').textContent=c[0];
+  document.getElementById('quizQuestion').textContent=c[1];
+  document.getElementById('quizFeedback').textContent='';
+  document.getElementById('quizNext').disabled=true;
+  document.getElementById('quizNext').style.display='inline-block';
+  const same=cards.map((x,i)=>({x,i})).filter(o=>o.i!==idx && o.x[0]===c[0]);
+  const pool=(same.length>=3?same:cards.map((x,i)=>({x,i})).filter(o=>o.i!==idx));
+  const distractors=[];
+  while(distractors.length<3 && pool.length){
+    const n=Math.floor(Math.random()*pool.length), candidate=pool.splice(n,1)[0].x[2];
+    if(candidate!==c[2]&&!distractors.includes(candidate))distractors.push(candidate);
+  }
+  const opts=[c[2],...distractors];
+  for(let i=opts.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[opts[i],opts[j]]=[opts[j],opts[i]]}
+  const box=document.getElementById('quizOptions');box.innerHTML='';
+  opts.forEach(opt=>{
+    const b=document.createElement('button');b.className='quiz-option';b.textContent=opt;
+    b.onclick=()=>{
+      if(quizAnswered)return;quizAnswered=true;
+      const correct=opt===c[2];
+      if(correct)quizPoints++;
+      [...box.children].forEach(btn=>{btn.disabled=true;if(btn.textContent===c[2])btn.classList.add('correct');else if(btn===b)btn.classList.add('wrong')});
+      document.getElementById('quizFeedback').textContent=correct?'Correct!':`Not quite. The answer is: ${c[2]}`;
+      document.getElementById('quizScore').textContent=`Score: ${quizPoints}`;
+      document.getElementById('quizNext').disabled=false;
+    };
+    box.appendChild(b);
+  });
+}
+function exitQuiz(){
+  quizMode=false;
+  document.getElementById('quizPanel').style.display='none';
+  document.getElementById('flashcardView').style.display='block';
+  document.querySelectorAll('body main > .controls, body main > .stats, body main > .track').forEach(el=>el.style.display='');
+  document.getElementById('quizMode').textContent='Start quiz';
+}
+document.getElementById('quizMode').onclick=()=>{if(quizMode)exitQuiz();else startQuiz()};
+document.getElementById('quizNext').onclick=()=>{quizPos++;renderQuiz()};
+document.getElementById('quitQuiz').onclick=exitQuiz;
+document.getElementById('retryQuiz').onclick=startQuiz;
+
+render();
+</script></body></html>
